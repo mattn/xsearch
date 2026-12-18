@@ -1,0 +1,6 @@
+github.com/mattn/go-searchquery v0.0.1 h1:u2/8cDkvruveZ/Bt92teDM6oRaz93FD5Y8tIVvsKPtw=
+github.com/mattn/go-searchquery v0.0.1/go.mod h1:gku79NelSZpdtcRTD7tsWokOCzcG9T0+jyYUnbIikCY=
+github.com/mattn/go-sqlite3 v1.14.55 h1:U2ipyCnQu8LPVzG8ukhA10DbSje3G/Dr9NOV4oGd31g=
+github.com/mattn/go-sqlite3 v1.14.55/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
+golang.org/x/text v0.45.0 h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=
+golang.org/x/text v0.45.0/go.mod h1:HyjXI45nxFL2/k49Jgo8aVuS9htpab6JRFtRaNntmaU=
