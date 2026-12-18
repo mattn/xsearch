@@ -14,7 +14,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -440,6 +439,11 @@ func cmdSearch(args []string) error {
 	fset.Usage = usage
 	fset.Parse(args)
 
+	switch *color {
+	case "auto", "always", "never":
+	default:
+		return fmt.Errorf("bad -color %q", *color)
+	}
 	if _, err := os.Stat(*dbPath); err != nil {
 		return fmt.Errorf("%s not found; run `xsearch import ARCHIVE.zip` first", *dbPath)
 	}
@@ -519,14 +523,6 @@ func cmdSearch(args []string) error {
 	defer rows.Close()
 
 	useColor := !*asJSON && (*color == "always" || (*color == "auto" && isTTY(os.Stdout)))
-	var hl *regexp.Regexp
-	if useColor && len(hilight) > 0 {
-		var pats []string
-		for _, h := range hilight {
-			pats = append(pats, regexp.QuoteMeta(h))
-		}
-		hl = regexp.MustCompile("(?i)" + strings.Join(pats, "|"))
-	}
 	if username == "" {
 		username = "i/web"
 	}
@@ -558,8 +554,8 @@ func cmdSearch(args []string) error {
 		}
 		text = nl.Replace(text)
 		date := time.Unix(ts, 0).Format("2006-01-02 15:04")
-		if hl != nil {
-			text = hl.ReplaceAllString(text, "\x1b[1;31m$0\x1b[0m")
+		if useColor {
+			text = highlight(text, hilight)
 			date = "\x1b[32m" + date + "\x1b[0m"
 		}
 		fmt.Fprintf(w, "%s\t%s\t%s\n", date, text, url)
@@ -578,6 +574,70 @@ type jsonTweet struct {
 	IsReply   bool   `json:"is_reply"`
 	Deleted   bool   `json:"deleted"`
 	Media     int    `json:"media"`
+}
+
+// highlight colors the parts of text that match terms. terms are already
+// normalized, so matching is done on normalize(text) segment by segment and
+// each match is mapped back to the original bytes; this way "Ｖｉｍ" in the
+// text is highlighted for the term "vim".
+func highlight(text string, terms []string) string {
+	if len(terms) == 0 {
+		return text
+	}
+	var (
+		nb     strings.Builder
+		starts []int // original start offset of the segment for each normalized byte
+		ends   []int // original end offset of the segment for each normalized byte
+		it     norm.Iter
+	)
+	it.InitString(norm.NFKC, text)
+	for !it.Done() {
+		start := it.Pos()
+		seg := strings.ToLower(string(it.Next()))
+		end := it.Pos()
+		nb.WriteString(seg)
+		for range len(seg) {
+			starts = append(starts, start)
+			ends = append(ends, end)
+		}
+	}
+	ns := nb.String()
+
+	mark := make([]bool, len(text)+1) // mark[i]: byte i of text is highlighted
+	for _, t := range terms {
+		if t == "" {
+			continue
+		}
+		for off := 0; off < len(ns); {
+			i := strings.Index(ns[off:], t)
+			if i < 0 {
+				break
+			}
+			ms, me := off+i, off+i+len(t)
+			for j := starts[ms]; j < ends[me-1]; j++ {
+				mark[j] = true
+			}
+			off = me
+		}
+	}
+
+	var b strings.Builder
+	on := false
+	for i := 0; i < len(text); i++ {
+		if mark[i] != on {
+			on = mark[i]
+			if on {
+				b.WriteString("\x1b[1;31m")
+			} else {
+				b.WriteString("\x1b[0m")
+			}
+		}
+		b.WriteByte(text[i])
+	}
+	if on {
+		b.WriteString("\x1b[0m")
+	}
+	return b.String()
 }
 
 func isTTY(f *os.File) bool {
