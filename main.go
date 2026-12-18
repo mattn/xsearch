@@ -49,7 +49,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS tweets_fts USING fts5(
 func usage() {
 	fmt.Fprint(os.Stderr, `usage:
   xsearch import [-db FILE] ARCHIVE.zip|ARCHIVE_DIR
-  xsearch [-db FILE] [-n N] [-since DATE] [-until DATE] [-no-rt] [-no-reply] [-deleted] [-sort date|fav|rt] [-asc] [-json] [-media] [WORD...]
+  xsearch [-db FILE] [-n N] [-since DATE] [-until DATE] [-no-rt] [-no-reply] [-deleted] [-sort date|fav|rt] [-asc] [-json] [-media] [-color auto|always|never] [WORD...]
 
 Query syntax (go-searchquery): words are ANDed; OR, (grouping),
 "phrase" and -word (exclusion) are supported, e.g.
