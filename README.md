@@ -68,7 +68,7 @@ Precedence is `-` > explicit `AND` > `OR` > whitespace, so `a b OR c` means `a A
 
 ## Database location
 
-`$XDG_DATA_HOME/xsearch/tweets.db` (`~/.local/share/xsearch/tweets.db` if `XDG_DATA_HOME` is unset). Override it with `-db` or the `XSEARCH_DB` environment variable. Re-running `import` rebuilds the database; the existing one is replaced only after the import succeeds.
+`$XDG_DATA_HOME/xsearch/tweets.db`. If `XDG_DATA_HOME` is unset, `%LOCALAPPDATA%\xsearch\tweets.db` on Windows and `~/.local/share/xsearch/tweets.db` elsewhere. Override it with `-db` or the `XSEARCH_DB` environment variable. Re-running `import` rebuilds the database; the existing one is replaced only after the import succeeds.
 
 ## Notes
 
